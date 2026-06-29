@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Heritage | Exclusive Batik Curator</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: { gold: '#C5A059' }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        body, .bg-white, .border-gray-200, .text-gray-800 { transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease; }
+        
+        #entry-gate, #preloader { transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1); z-index: 9990; }
+        .hide-gate { opacity: 0; visibility: hidden; transform: scale(1.05); }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #C5A059; }
+        select { -webkit-appearance: none; -moz-appearance: none; appearance: none; }
+
+        /* Sticky Sidebar Scrollbar */
+        .sticky-sidebar::-webkit-scrollbar { width: 2px; }
+    </style>
+</head>
+<body class="text-[#1A1A1A] bg-[#FDFCF9] dark:bg-[#111111] dark:text-[#FDFCF9] flex flex-col min-h-screen overflow-hidden">
+
+    <div id="preloader" class="fixed inset-0 z-[9999] bg-[#0a0a0a] flex items-center justify-center transition-opacity duration-1000">
+        <h1 class="font-serif text-3xl md:text-5xl text-gold italic animate-pulse tracking-widest">Indonesia</h1>
+    </div>
+
+    <div id="entry-gate" class="fixed inset-0 flex items-center justify-center bg-[#0a0a0a] text-white">
+        <div class="text-center px-6">
+            <span id="gate-subtitle" class="block tracking-[0.6em] text-[9px] mb-6 text-gold uppercase italic">The House of Excellence</span>
+            <h1 class="font-serif text-5xl md:text-7xl mb-12 tracking-tight">The Heritage</h1>
+            <button onclick="startExperience()" class="hover:bg-gold/10 group relative px-12 py-5 overflow-hidden border border-gold/40 transition-all duration-500">
+                <span id="gate-btn" class="relative z-10 tracking-[0.3em] uppercase text-[10px] text-gold group-hover:text-white transition-colors duration-500">Mulai Perjalanan</span>
+                <div class="absolute inset-0 bg-gold translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-in-out"></div>
+            </button>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="music_batik.mp3" type="audio/mpeg">
+    </audio>
+
+    <nav class="fixed w-full p-8 flex justify-between items-center z-50 mix-blend-difference text-white pointer-events-none">
+        <div class="font-serif text-2xl tracking-tighter italic pointer-events-auto text-gold">Indonesia</div>
+        <div class="flex items-center space-x-6 pointer-events-auto">
+            <button onclick="toggleLanguage()" id="langBtn" class="text-[10px] tracking-widest uppercase hover:text-gold transition-colors">EN</button>
+            <button onclick="toggleDarkMode()" class="hover:text-gold transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" /></svg>
+            </button>
+            <button onclick="toggleMusic()" id="musicBtn" class="text-white opacity-50 hover:opacity-100 hover:text-gold transition-all">
+                <svg id="icon-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" /></svg>
+                <svg id="icon-playing" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" /></svg>
+            </button>
+        </div>
+    </nav>
+
+    <section class="relative h-screen flex items-center justify-center overflow-hidden bg-black">
+        <video id="hero-video" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-50 scale-110">
+            <source src="vidio_background.mp4" type="video/mp4">
+        </video>
+        <div class="relative text-center text-white" data-aos="fade-up" data-aos-duration="2000">
+            <h2 id="hero-title" class="font-serif text-5xl md:text-8xl mb-6 italic font-light tracking-tight">Budaya Nusantara</h2>
+            <p id="hero-subtitle" class="text-[10px] tracking-[0.6em] uppercase opacity-80 text-gold">Arsip Mahakarya Batik Indonesia</p>
+        </div>
+    </section>
+
+    <section class="py-32 px-8 max-w-[85rem] mx-auto overflow-hidden">
+        <div class="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
+            
+            <div class="w-full lg:w-1/2 relative group" data-aos="fade-right" data-aos-duration="1500">
+                <div class="absolute -inset-4 border border-gold/40 translate-x-3 translate-y-3 transition-transform duration-700 ease-out group-hover:translate-x-0 group-hover:translate-y-0 z-0"></div>
+                
+                <div class="relative overflow-hidden aspect-[4/3] lg:aspect-[5/4] bg-[#FDFCF9] dark:bg-[#111] z-10 shadow-2xl flex items-center justify-center p-8 border border-gray-100 dark:border-gray-800">
+                    <img src="Peta Indonesia.png" onerror="this.onerror=null; this.src='foto/Peta Indonesia.jpg';" alt="Peta Nusantara" class="w-full h-full object-contain filter drop-shadow-lg transition-all duration-[1.5s] scale-105 group-hover:scale-100 opacity-90 hover:opacity-100">
+                </div>
+            </div>
+
+            <div class="w-full lg:w-1/2 flex flex-col items-start text-left" data-aos="fade-left" data-aos-duration="1500" data-aos-delay="200">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-[1px] bg-gold"></div>
+                    <span id="phil-tag" class="text-gold text-[9px] tracking-[0.5em] uppercase font-semibold">Warisan Leluhur Nusantara</span>
+                </div>
+                
+                <h3 id="phil-quote" class="font-serif text-3xl md:text-4xl lg:text-5xl mb-10 leading-[1.3] italic dark:text-white font-light text-gray-900">
+                    Jejak malam di atas lembaran mori, merekam bisu peradaban Nusantara dari masa ke masa.
+                </h3>
+                
+                <div class="space-y-8">
+                    <p id="phil-desc" class="text-gray-500 dark:text-gray-400 text-sm md:text-base leading-loose font-light">
+                        Batik bukanlah sekadar selembar kain, melainkan naskah visual tertua bangsa Indonesia. Berakar dari tradisi keraton Jawa sejak abad ke-17, seni merintang warna menggunakan malam ini perlahan menyebar melintasi lautan, berasimilasi dengan budaya pesisir, hingga melahirkan mahakarya yang diakui dunia sebagai Warisan Kemanusiaan.
+                    </p>
+                    
+                    <div class="pl-6 border-l border-gold/50 py-2 mt-8">
+                        <p class="font-serif italic text-gray-800 dark:text-white text-xl tracking-wide opacity-90">
+                            Your heritage, elegantly yours.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <section id="galeri-section" class="pb-32 pt-10 px-8 max-w-[90rem] mx-auto flex-grow relative">
+        <div class="flex flex-col lg:flex-row gap-12 xl:gap-20 items-start">
+            
+            <aside class="w-full lg:w-1/4 xl:w-1/5 flex flex-col gap-10 lg:sticky top-32 sticky-sidebar max-h-screen lg:overflow-y-auto pb-10" data-aos="fade-right">
+                
+                <div>
+                    <h4 id="lang-filter-title" class="font-serif text-2xl italic dark:text-white mb-4">Penyaring Penelusuran</h4>
+                    <div class="w-full h-[1px] bg-gray-200 dark:bg-gray-800"></div>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <label id="lang-lbl-search" class="text-[9px] tracking-[0.2em] uppercase text-gray-500 font-semibold flex items-center gap-2">
+                        Pencarian Lanjutan
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    </label>
+                    <div class="relative w-full flex items-center bg-[#FDFCF9] dark:bg-[#111] border border-gray-300 dark:border-gray-700 focus-within:border-gold dark:focus-within:border-gold transition-colors duration-300">
+                        <input type="text" id="searchInput" placeholder="Ketik kata kunci..." class="w-full bg-transparent py-3 pl-4 pr-10 text-xs focus:outline-none text-gray-800 dark:text-gray-200 placeholder:italic placeholder:text-gray-400">
+                        <button id="btnSearchClick" class="absolute right-0 top-0 h-full px-4 text-gray-400 hover:text-gold transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-8">
+                    <div class="flex flex-col gap-2 relative">
+                        <label id="lang-lbl-wilayah" class="text-[9px] tracking-[0.2em] uppercase text-gray-500 font-semibold flex items-center gap-2">
+                            Wilayah Asal
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </label>
+                        <select id="kategoriFilter" class="w-full bg-transparent border-b border-gray-300 dark:border-gray-700 dark:bg-[#111] dark:text-gray-300 py-2 pr-6 text-xs focus:outline-none focus:border-gold transition-colors cursor-pointer text-gray-800">
+                            <option value="all" class="lang-all-reg">Semua Wilayah</option>
+                            <option value="Sumatera">Sumatera</option>
+                            <option value="Jawa">Jawa</option>
+                            <option value="Bali & Nusa Tenggara">Bali & Nusa Tenggara</option>
+                            <option value="Kalimantan">Kalimantan</option>
+                            <option value="Sulawesi">Sulawesi</option>
+                            <option value="Maluku & Papua">Maluku & Papua</option>
+                        </select>
+                        <div class="pointer-events-none absolute right-0 bottom-3 text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 relative">
+                        <label id="lang-lbl-acara" class="text-[9px] tracking-[0.2em] uppercase text-gray-500 font-semibold flex items-center gap-2">
+                            Konteks Acara
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </label>
+                        <select id="acaraFilter" class="w-full bg-transparent border-b border-gray-300 dark:border-gray-700 dark:bg-[#111] dark:text-gray-300 py-2 pr-6 text-xs focus:outline-none focus:border-gold transition-colors cursor-pointer text-gray-800">
+                            <option value="all" class="lang-all-evt">Semua Acara</option>
+                            <option value="Adat" class="lang-e-adat">Adat</option>
+                            <option value="Resmi" class="lang-e-resmi">Formal</option>
+                            <option value="Pesta" class="lang-e-pesta">Pesta</option>
+                            <option value="Kasual" class="lang-e-kasual">Kasual</option>
+                            <option value="Pernikahan" class="lang-e-pernikahan">Pernikahan</option>
+                        </select>
+                        <div class="pointer-events-none absolute right-0 bottom-3 text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 relative">
+                        <label id="lang-lbl-warna" class="text-[9px] tracking-[0.2em] uppercase text-gray-500 font-semibold flex items-center gap-2">
+                            Warna Dominan
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </label>
+                        <select id="warnaFilter" class="w-full bg-transparent border-b border-gray-300 dark:border-gray-700 dark:bg-[#111] dark:text-gray-300 py-2 pr-6 text-xs focus:outline-none focus:border-gold transition-colors cursor-pointer text-gray-800">
+                            <option value="all" class="lang-all-color">Semua Warna</option>
+                            <option value="Merah" class="lang-c-merah">Merah</option>
+                            <option value="Biru" class="lang-c-biru">Biru</option>
+                            <option value="Hijau" class="lang-c-hijau">Hijau</option>
+                            <option value="Kuning" class="lang-c-kuning">Kuning / Emas</option>
+                            <option value="Cokelat" class="lang-c-cokelat">Cokelat</option>
+                            <option value="Hitam" class="lang-c-hitam">Hitam</option>
+                            <option value="Orange" class="lang-c-orange">Orange</option>
+                            <option value="Ungu" class="lang-c-ungu">Ungu</option>
+                            <option value="Pink" class="lang-c-pink">Pink</option>
+                            <option value="Abu-abu" class="lang-c-abu">Abu-abu</option>
+                            <option value="Putih" class="lang-c-putih">Putih</option>
+                        </select>
+                        <div class="pointer-events-none absolute right-0 bottom-3 text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 relative pt-6 border-t border-gray-200 dark:border-gray-800">
+                        <label id="lang-lbl-urut" class="text-[9px] tracking-[0.2em] uppercase text-gray-500 font-semibold flex items-center gap-2">
+                            Urutkan Berdasarkan
+                        </label>
+                        <select id="sortFilter" class="w-full bg-transparent border-b border-gray-300 dark:border-gray-700 dark:bg-[#111] dark:text-gray-300 py-2 pr-6 text-xs focus:outline-none focus:border-gold transition-colors cursor-pointer text-gray-800">
+                            <option value="default" class="lang-sort-def">Standar Kurasi</option>
+                            <option value="nama-asc" class="lang-s-asc">Nama (A - Z)</option>
+                            <option value="nama-desc" class="lang-s-desc">Nama (Z - A)</option>
+                            <option value="asal-asc" class="lang-s-asal">Daerah (A - Z)</option>
+                        </select>
+                        <div class="pointer-events-none absolute right-0 bottom-3 text-gray-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg></div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="w-full lg:w-3/4 xl:w-4/5 flex flex-col" data-aos="fade-left">
+                
+                <div class="flex flex-col md:flex-row justify-between items-end border-b border-gray-200 dark:border-gray-800 pb-6 mb-12 gap-4">
+                    <div>
+                        <h3 id="gal-title" class="font-serif text-4xl mb-2 italic dark:text-white">Galeri Koleksi</h3>
+                        <p id="gal-subtitle" class="text-gray-400 text-[10px] tracking-[0.3em] uppercase">Jejak Peradaban di Atas Kanvas Mori</p>
+                    </div>
+                    <div id="hasil-katalog" class="text-[10px] text-gray-400 tracking-[0.2em] uppercase hidden">
+                        <span id="lang-showing">Menampilkan</span> <span id="jumlah-hasil" class="text-gold font-bold text-sm mx-1">0</span> <span id="lang-items">mahakarya</span>
+                    </div>
+                </div>
+
+                <div id="empty-state" class="hidden py-32 text-center">
+                    <h4 id="empty-title" class="font-serif text-2xl italic text-gray-400 mb-4">Mohon Maaf</h4>
+                    <p id="empty-desc" class="text-gray-500 text-sm font-light leading-loose">Mahakarya yang Anda cari belum ditemukan dalam kurasi kami.<br>Silakan coba gunakan kata kunci atau filter lain.</p>
+                </div>
+
+                <div id="katalog-container" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-10 lg:gap-14 transition-opacity duration-500 opacity-100">
+                </div>
+
+                <div id="pagination-controls" class="flex flex-col md:flex-row justify-center items-center mt-24 space-y-6 md:space-y-0 md:space-x-12 hidden transition-all duration-500">
+                    <button id="prevBtn" onclick="changePage(-1)" class="text-[10px] tracking-[0.3em] uppercase text-gray-400 hover:text-gold transition-colors disabled:opacity-20 disabled:cursor-not-allowed">&#8592; <span id="lang-prev">Sebelumnya</span></button>
+                    <span id="pageIndicator" class="text-xs font-serif italic text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800 pb-1">Halaman 1</span>
+                    <button id="nextBtn" onclick="changePage(1)" class="text-[10px] tracking-[0.3em] uppercase text-gray-400 hover:text-gold transition-colors disabled:opacity-20 disabled:cursor-not-allowed"><span id="lang-next">Lebih Banyak</span> &#8594;</button>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <footer class="bg-[#0a0a0a] text-white py-20 text-center border-t border-gray-900 mt-auto relative z-10">
+        <h2 class="font-serif text-3xl mb-4 italic text-gold">Indonesia</h2>
+        <p id="foot-subtitle" class="text-[9px] tracking-[0.4em] uppercase text-gray-500 mb-12">Arsip Mahakarya Batik Nusantara</p>
+        <div class="flex justify-center space-x-8 mb-12 text-[10px] tracking-widest uppercase text-gray-400">
+            <button onclick="openInfoModal('about')" id="foot-about" class="hover:text-gold transition-colors uppercase">Tentang Kami</button>
+            <button onclick="openInfoModal('curator')" id="foot-curator" class="hover:text-gold transition-colors uppercase">Kurator</button>
+            <a href="https://www.instagram.com/pesona.indonesia/" target="_blank" class="hover:text-gold transition-colors uppercase">Pesona Indonesia</a>
+        </div>
+        <div class="w-12 h-[1px] bg-gray-800 mx-auto mb-8"></div>
+        <p class="text-[8px] tracking-[0.2em] text-gray-600 uppercase">&copy; 2026 The Heritage by Riski, Ilham, Lusia. All Rights Reserved.</p>
+    </footer>
+
+    <button id="scrollTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})" class="fixed bottom-8 right-8 z-[150] bg-gold/90 text-white w-10 h-10 flex items-center justify-center rounded-full opacity-0 pointer-events-none transition-all duration-500 shadow-lg hover:bg-gold">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
+    </button>
+
+    <div id="detail-modal" class="fixed inset-0 z-[500] hidden flex items-center justify-center p-4 md:p-8 bg-[#FDFCF9]/95 dark:bg-[#111]/95 backdrop-blur-md transition-all">
+        <div class="bg-white dark:bg-[#1A1A1A] max-w-6xl w-full h-full md:h-[90vh] flex flex-col md:flex-row relative shadow-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+            
+            <button onclick="closeModal('detail-modal')" class="absolute top-4 right-6 text-4xl font-light hover:text-gold transition-colors z-[510] text-gray-800 dark:text-gray-300">&times;</button>
+            
+            <div class="md:w-1/2 h-[40vh] md:h-full bg-gray-50 dark:bg-black overflow-hidden group relative">
+                <img id="modal-img" src="" class="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-125 cursor-crosshair">
+            </div>
+            
+            <div class="md:w-1/2 h-full flex flex-col p-8 md:p-12 overflow-y-auto custom-scrollbar">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="modal-kategori" class="text-gold text-[9px] tracking-[0.4em] uppercase block border-b border-gold/20 pb-2 w-max"></span>
+                    <button onclick="shareLink()" class="text-gray-400 hover:text-gold transition-colors flex gap-2 items-center text-[10px] uppercase tracking-widest">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                        <span id="lang-share">Bagikan</span>
+                    </button>
+                </div>
+
+                <h2 id="modal-nama" class="font-serif text-3xl md:text-5xl mb-6 leading-tight italic dark:text-white"></h2>
+                
+                <div class="space-y-6 flex-grow">
+                    <p id="modal-filosofi" class="text-gray-500 dark:text-gray-400 leading-relaxed text-sm italic font-light transition-opacity duration-300"></p>
+                    <p id="modal-cirikhas" class="text-gray-600 dark:text-gray-300 leading-relaxed text-xs font-light mt-2"></p>
+                    <p id="lang-disclaimer" class="text-[8px] text-gray-300 dark:text-gray-600 hidden uppercase tracking-widest">* Translated automatically by Google Translate</p>
+                    
+                    <div class="grid grid-cols-2 gap-x-8 gap-y-6 pt-6 border-t border-gray-100 dark:border-gray-800">
+                        <div>
+                            <h5 id="lbl-tek" class="text-[8px] tracking-[0.2em] uppercase text-gray-400 mb-1">Teknik</h5>
+                            <p id="modal-teknik" class="text-xs font-medium tracking-wide dark:text-gray-200"></p>
+                        </div>
+                        <div>
+                            <h5 id="lbl-mat" class="text-[8px] tracking-[0.2em] uppercase text-gray-400 mb-1">Material</h5>
+                            <p id="modal-material" class="text-xs font-medium tracking-wide dark:text-gray-200"></p>
+                        </div>
+                        <div>
+                            <h5 id="lbl-acr" class="text-[8px] tracking-[0.2em] uppercase text-gray-400 mb-1">Acara</h5>
+                            <p id="modal-acara" class="text-xs font-medium tracking-wide dark:text-gray-200"></p>
+                        </div>
+                        <div>
+                            <h5 id="lbl-wrn" class="text-[8px] tracking-[0.2em] uppercase text-gray-400 mb-1">Warna</h5>
+                            <p id="modal-warna" class="text-xs font-medium tracking-wide dark:text-gray-200"></p>
+                        </div>
+                        <div>
+                            <h5 id="lbl-mot" class="text-[8px] tracking-[0.2em] uppercase text-gray-400 mb-1">Motif Utama</h5>
+                            <p id="modal-motif" class="text-xs font-medium tracking-wide dark:text-gray-200"></p>
+                        </div>
+                        <div>
+                            <h5 id="lbl-katmot" class="text-[8px] tracking-[0.2em] uppercase text-gray-400 mb-1">Kategori Motif</h5>
+                            <p id="modal-katmot" class="text-xs font-medium tracking-wide dark:text-gray-200"></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-5 border-l border-gold bg-gold/5 dark:bg-gold/10">
+                        <h5 id="lbl-budaya" class="text-[8px] tracking-[0.3em] uppercase text-gold mb-2">Nilai Budaya</h5>
+                        <p id="modal-budaya" class="text-xs font-serif italic tracking-wide text-gray-800 dark:text-gray-200"></p>
+                    </div>
+                </div>
+
+                <button id="cta-instagram" class="mt-10 w-full bg-[#1A1A1A] dark:bg-white dark:text-black text-white py-4 text-[10px] tracking-[0.4em] uppercase hover:bg-gold dark:hover:bg-gold dark:hover:text-white transition-colors duration-500">
+                    <span id="lang-cta">Instagram Pesona Indonesia</span>
+                </button>
+
+                <div class="mt-12 pt-8 border-t border-gray-100 dark:border-gray-800">
+                    <h5 id="lang-related" class="font-serif italic text-gray-800 dark:text-white text-lg mb-4">Koleksi Terkait</h5>
+                    <div id="related-container" class="grid grid-cols-3 gap-4">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="info-modal" class="fixed inset-0 z-[600] hidden flex items-center justify-center p-4 md:p-12 bg-[#FDFCF9]/95 dark:bg-[#111]/95 backdrop-blur-md transition-all">
+        <div class="bg-white dark:bg-[#1A1A1A] max-w-2xl w-full p-12 md:p-20 relative shadow-2xl border border-gray-100 dark:border-gray-800 text-center">
+            <button onclick="closeModal('info-modal')" class="absolute top-6 right-8 text-4xl font-light hover:text-gold transition-colors z-50 text-gray-400">&times;</button>
+            <span class="text-gold text-[9px] tracking-[0.4em] uppercase mb-6 block">The Heritage</span>
+            <h2 id="info-title" class="font-serif text-3xl md:text-4xl mb-8 leading-tight italic dark:text-white"></h2>
+            <div class="w-12 h-[1px] bg-gold/50 mx-auto mb-8"></div>
+            <p id="info-text" class="text-gray-500 dark:text-gray-400 leading-relaxed text-sm font-light italic"></p>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-8 left-1/2 -translate-x-1/2 bg-gold text-white px-6 py-3 rounded-full text-xs tracking-widest uppercase z-[1000] opacity-0 pointer-events-none transition-opacity duration-300">
+        Tautan Tersalin!
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="data.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            AOS.init({ duration: 1200, once: true, offset: 50 });
+
+            setTimeout(() => {
+                const preloader = document.getElementById('preloader');
+                preloader.style.opacity = '0';
+                setTimeout(() => { preloader.style.display = 'none'; }, 1000); 
+            }, 1500); 
+
+            const heroVideo = document.getElementById('hero-video');
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            window.addEventListener('scroll', () => {
+                let offset = window.pageYOffset;
+                if(heroVideo) heroVideo.style.transform = `translateY(${offset * 0.4}px) scale(1.1)`;
+                
+                if (offset > 500) scrollTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+                else scrollTopBtn.classList.add('opacity-0', 'pointer-events-none');
+            });
+        });
+
+        window.toggleDarkMode = function() { document.documentElement.classList.toggle('dark'); }
+
+        let isEnglish = false;
+        const dict = {
+            id: {
+                gateSub: "The House of Excellence", gateBtn: "Mulai Perjalanan",
+                heroTitle: "Budaya Nusantara", heroSub: "Arsip Mahakarya Batik Indonesia",
+                
+                // TANDA PETIK DIHILANGKAN DI BAWAH INI
+                philTag: "Warisan Leluhur Nusantara", 
+                philQuote: "Jejak malam di atas lembaran mori, merekam bisu peradaban Nusantara dari masa ke masa.",
+                philDesc: "Batik bukanlah sekadar selembar kain, melainkan naskah visual tertua bangsa Indonesia. Berakar dari tradisi keraton Jawa sejak abad ke-17, seni merintang warna menggunakan malam ini perlahan menyebar melintasi lautan, berasimilasi dengan budaya pesisir, hingga melahirkan mahakarya yang diakui dunia sebagai Warisan Kemanusiaan.",
+                
+                galTitle: "Galeri Koleksi", galSub: "Jejak Peradaban di Atas Kanvas Mori",
+                
+                filterTitle: "Penyaring Penelusuran",
+                lblSearch: "Pencarian Lanjutan",
+                search: "Ketik kata kunci...",
+                lblWilayah: "Wilayah Asal", lblAcara: "Konteks Acara", lblWarna: "Warna Dominan", lblUrut: "Urutkan Berdasarkan",
+                
+                allReg: "Semua Wilayah", allEvt: "Semua Acara", sortDef: "Standar Kurasi",
+                allColor: "Semua Warna", cMerah: "Merah", cBiru: "Biru", cHijau: "Hijau", cKuning: "Kuning / Emas", cCokelat: "Cokelat", cHitam: "Hitam",
+                cOrange: "Orange", cUngu: "Ungu", cPink: "Pink", cAbu: "Abu-abu", cPutih: "Putih",
+                eAdat: "Adat", eResmi: "Formal", ePesta: "Pesta", eKasual: "Kasual", ePernikahan: "Pernikahan",
+                sAsc: "Nama (A - Z)", sDesc: "Nama (Z - A)", sAsal: "Daerah (A - Z)",
+                show: "Menampilkan", items: "mahakarya",
+                emptyTitle: "Mohon Maaf", emptyDesc: "Mahakarya yang Anda cari belum ditemukan dalam kurasi kami.<br>Silakan coba gunakan kata kunci atau filter lain.",
+                prev: "Sebelumnya", next: "Lebih Banyak", page: "Halaman", of: "dari",
+                footSub: "Arsip Mahakarya Batik Nusantara", about: "Tentang Kami", curator: "Kurator",
+                share: "Bagikan", cta: "Instagram Pesona Indonesia", related: "Koleksi Terkait",
+                lblTek: "Teknik", lblMat: "Material", lblAcr: "Acara", lblWrn: "Warna",
+                lblMot: "Motif Utama", lblKatMot: "Kategori Motif", lblBudaya: "Nilai Budaya",
+                lihatDetail: "Lihat Detail"
+            },
+            en: {
+                gateSub: "The House of Excellence", gateBtn: "Begin Journey",
+                heroTitle: "Archipelago Culture", heroSub: "Archive of Indonesian Batik Masterpieces",
+                
+                // TANDA PETIK DIHILANGKAN DI BAWAH INI
+                philTag: "Ancestral Heritage", 
+                philQuote: "A trace of wax upon the mori canvas, silently chronicling the archipelago's civilization across ages.",
+                philDesc: "Batik is not merely a piece of fabric, but the oldest visual manuscript of the Indonesian nation. Rooted in the Javanese royal traditions since the 17th century, this art of wax-resist dyeing slowly spread across the seas, assimilating with coastal cultures, to birth a masterpiece recognized globally as a Heritage of Humanity.",
+
+                galTitle: "Curated Gallery", galSub: "Footprints of Civilization on Mori Canvas",
+                
+                filterTitle: "Search Filters",
+                lblSearch: "Advanced Search",
+                search: "Type keywords...",
+                lblWilayah: "Region of Origin", lblAcara: "Event Context", lblWarna: "Dominant Color", lblUrut: "Sort By",
+                
+                allReg: "All Regions", allEvt: "All Occasions", sortDef: "Standard Curation",
+                allColor: "All Colors", cMerah: "Red", cBiru: "Blue", cHijau: "Green", cKuning: "Yellow / Gold", cCokelat: "Brown", cHitam: "Black",
+                cOrange: "Orange", cUngu: "Purple", cPink: "Pink", cAbu: "Grey", cPutih: "White",
+                eAdat: "Traditional", eResmi: "Formal", ePesta: "Party", eKasual: "Casual", ePernikahan: "Wedding",
+                sAsc: "Name (A - Z)", sDesc: "Name (Z - A)", sAsal: "Region (A - Z)",
+                show: "Showing", items: "masterpieces",
+                emptyTitle: "We Apologize", emptyDesc: "The masterpiece you are looking for has not been found in our curation.<br>Please try other keywords or filters.",
+                prev: "Previous", next: "Load More", page: "Page", of: "of",
+                footSub: "Archive of Archipelago Batik Masterpieces", about: "About Us", curator: "Curator",
+                share: "Share", cta: "Pesona Indonesia Instagram", related: "Related Collections",
+                lblTek: "Technique", lblMat: "Material", lblAcr: "Occasion", lblWrn: "Dominant Color",
+                lblMot: "Main Motif", lblKatMot: "Motif Category", lblBudaya: "Cultural Value",
+                lihatDetail: "View Details"
+            }
+        }
+
+        window.toggleLanguage = function() {
+            isEnglish = !isEnglish;
+            document.getElementById('langBtn').innerText = isEnglish ? "ID" : "EN";
+            const l = isEnglish ? dict.en : dict.id;
+            
+            document.getElementById('gate-subtitle').innerHTML = l.gateSub;
+            document.getElementById('gate-btn').innerHTML = l.gateBtn;
+            document.getElementById('hero-title').innerHTML = l.heroTitle;
+            document.getElementById('hero-subtitle').innerHTML = l.heroSub;
+            document.getElementById('phil-tag').innerHTML = l.philTag;
+            document.getElementById('phil-quote').innerHTML = l.philQuote;
+            document.getElementById('phil-desc').innerHTML = l.philDesc;
+            document.getElementById('gal-title').innerHTML = l.galTitle;
+            document.getElementById('gal-subtitle').innerHTML = l.galSub;
+            
+            document.getElementById('lang-filter-title').innerHTML = l.filterTitle;
+            document.getElementById('lang-lbl-search').innerHTML = `${l.lblSearch} <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+            document.getElementById('searchInput').placeholder = l.search;
+            document.getElementById('lang-lbl-wilayah').innerHTML = `${l.lblWilayah} <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+            document.getElementById('lang-lbl-acara').innerHTML = `${l.lblAcara} <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+            document.getElementById('lang-lbl-warna').innerHTML = `${l.lblWarna} <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+            document.getElementById('lang-lbl-urut').innerHTML = l.lblUrut;
+            
+            document.querySelector('.lang-all-reg').innerHTML = l.allReg;
+            document.querySelector('.lang-all-evt').innerHTML = l.allEvt;
+            document.querySelector('.lang-sort-def').innerHTML = l.sortDef;
+            document.querySelector('.lang-all-color').innerHTML = l.allColor;
+            
+            document.querySelector('.lang-c-merah').innerHTML = l.cMerah;
+            document.querySelector('.lang-c-biru').innerHTML = l.cBiru;
+            document.querySelector('.lang-c-hijau').innerHTML = l.cHijau;
+            document.querySelector('.lang-c-kuning').innerHTML = l.cKuning;
+            document.querySelector('.lang-c-cokelat').innerHTML = l.cCokelat;
+            document.querySelector('.lang-c-hitam').innerHTML = l.cHitam;
+            document.querySelector('.lang-c-orange').innerHTML = l.cOrange;
+            document.querySelector('.lang-c-ungu').innerHTML = l.cUngu;
+            document.querySelector('.lang-c-pink').innerHTML = l.cPink;
+            document.querySelector('.lang-c-abu').innerHTML = l.cAbu;
+            document.querySelector('.lang-c-putih').innerHTML = l.cPutih;
+            
+            document.querySelector('.lang-e-adat').innerHTML = l.eAdat;
+            document.querySelector('.lang-e-resmi').innerHTML = l.eResmi;
+            document.querySelector('.lang-e-pesta').innerHTML = l.ePesta;
+            document.querySelector('.lang-e-kasual').innerHTML = l.eKasual;
+            document.querySelector('.lang-e-pernikahan').innerHTML = l.ePernikahan;
+            document.querySelector('.lang-s-asc').innerHTML = l.sAsc;
+            document.querySelector('.lang-s-desc').innerHTML = l.sDesc;
+            document.querySelector('.lang-s-asal').innerHTML = l.sAsal;
+
+            document.getElementById('lang-showing').innerHTML = l.show;
+            document.getElementById('lang-items').innerHTML = l.items;
+            document.getElementById('empty-title').innerHTML = l.emptyTitle;
+            document.getElementById('empty-desc').innerHTML = l.emptyDesc;
+            document.getElementById('lang-prev').innerHTML = l.prev;
+            document.getElementById('lang-next').innerHTML = l.next;
+            document.getElementById('foot-subtitle').innerHTML = l.footSub;
+            document.getElementById('foot-about').innerHTML = l.about;
+            document.getElementById('foot-curator').innerHTML = l.curator;
+            document.getElementById('lang-share').innerHTML = l.share;
+            document.getElementById('lang-cta').innerHTML = l.cta;
+            document.getElementById('lang-related').innerHTML = l.related;
+            
+            document.getElementById('lbl-tek').innerHTML = l.lblTek;
+            document.getElementById('lbl-mat').innerHTML = l.lblMat;
+            document.getElementById('lbl-acr').innerHTML = l.lblAcr;
+            document.getElementById('lbl-wrn').innerHTML = l.lblWrn;
+            document.getElementById('lbl-mot').innerHTML = l.lblMot;
+            document.getElementById('lbl-katmot').innerHTML = l.lblKatMot;
+            document.getElementById('lbl-budaya').innerHTML = l.lblBudaya;
+            
+            if(window.renderCurrentPageGlobal) window.renderCurrentPageGlobal(); 
+        }
+
+        window.translateKeywords = function(text) {
+            if (!isEnglish || !text) return text;
+            let t = text;
+            const map = {
+                "Merah": "Red", "Biru": "Blue", "Hijau": "Green", "Kuning": "Yellow", "Emas": "Gold", "Keemasan": "Golden",
+                "Cokelat": "Brown", "Hitam": "Black", "Putih": "White", "Gelap": "Dark", "Cerah": "Bright", "Terang": "Light", "Alam": "Natural", "Tanah": "Earth",
+                "Orange": "Orange", "Ungu": "Purple", "Pink": "Pink", "Abu-abu": "Grey", "Muda": "Light", "Tua": "Dark",
+                "Adat": "Traditional", "Resmi": "Formal", "Kasual": "Casual", "Pesta": "Party", "Perayaan": "Celebration", "Malam": "Night",
+                "Pernikahan": "Wedding", "Nasional": "National", "Kenegaraan": "State", "Upacara": "Ceremony", "Tarian": "Dance", "Santai": "Relaxed",
+                "Tulis": "Hand-drawn", "Cap": "Stamped", "Celup": "Dyed", "Lukis": "Painted", "Kombinasi": "Combination", "Tangan": "Hand", "Full": "Full",
+                "Katun": "Cotton", "Sutra": "Silk", "Primisima": "Primissima"
+            };
+            for (let key in map) {
+                const regex = new RegExp(`\\b${key}\\b`, 'g');
+                t = t.replace(regex, map[key]);
+                const regexLow = new RegExp(`\\b${key.toLowerCase()}\\b`, 'g');
+                t = t.replace(regexLow, map[key].toLowerCase());
+            }
+            return t;
+        }
+
+        window.startExperience = function() {
+            document.getElementById('entry-gate').classList.add('hide-gate');
+            document.body.classList.remove('overflow-hidden');
+            
+            const bgMusic = document.getElementById('bgMusic');
+            const iconMuted = document.getElementById('icon-muted');
+            const iconPlaying = document.getElementById('icon-playing');
+            const musicBtn = document.getElementById('musicBtn');
+            
+            bgMusic.volume = 0.4;
+            bgMusic.play().catch(e => console.log("Audio autoplay was prevented."));
+            
+            iconMuted.classList.add('hidden');
+            iconPlaying.classList.remove('hidden');
+            musicBtn.classList.remove('opacity-50');
+        }
+
+        window.toggleMusic = function() {
+            const bgMusic = document.getElementById('bgMusic');
+            const iconMuted = document.getElementById('icon-muted');
+            const iconPlaying = document.getElementById('icon-playing');
+            const musicBtn = document.getElementById('musicBtn');
+            if (bgMusic.paused) {
+                bgMusic.play();
+                iconMuted.classList.add('hidden');
+                iconPlaying.classList.remove('hidden');
+                musicBtn.classList.remove('opacity-50');
+            } else {
+                bgMusic.pause();
+                iconPlaying.classList.add('hidden');
+                iconMuted.classList.remove('hidden');
+                musicBtn.classList.add('opacity-50');
+            }
+        }
+
+        window.shareLink = function() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                const toast = document.getElementById('toast');
+                toast.innerText = isEnglish ? "Link Copied!" : "Tautan Tersalin!";
+                toast.classList.remove('opacity-0', 'pointer-events-none');
+                setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2000);
+            });
+        }
+
+        window.openInfoModal = function(type) {
+            const title = document.getElementById('info-title');
+            const text = document.getElementById('info-text');
+
+            if(type === 'about') {
+                title.innerText = isEnglish ? 'About The Heritage' : 'Tentang The Heritage';
+                text.innerHTML = isEnglish ?
+                    'The Heritage was established in response to the urgency of preserving the masterpieces of Nusantara civilization. We exist not merely as a textile gallery, but as a comprehensive digital archive dedicated to nurturing the history, philosophy, and majestic artistic values of the 38 Provinces in Indonesia.<br><br>Every piece presented here is a pictogram record of civilization—from the centralization of the Javanese palace to the wild aesthetics of Papua.' :
+                    'The Heritage didirikan sebagai respon atas urgensi pelestarian mahakarya peradaban Nusantara. Kami hadir bukan sekadar sebagai galeri tekstil, melainkan sebagai arsip digital komprehensif yang mendedikasikan diri untuk merawat sejarah, filosofi, dan keagungan nilai seni dari 38 Provinsi di Indonesia.<br><br>Setiap karya yang disajikan di sini adalah sebuah rekaman piktogram peradaban—mulai dari sentralisasi keraton Jawa hingga keliaran estetika tanah Papua.';
+            } else if (type === 'curator') {
+                title.innerText = isEnglish ? 'Curator Profile' : 'Profil Kurator';
+                text.innerHTML = isEnglish ?
+                    'Riski, Ilham, and Lusia are the initiators, chief curators, and developers behind The Heritage. Stemming from their deep love for local aesthetic values and contemporary design, they unified hundreds of sheets of cultural philosophy metadata into one elegant digital interface masterpiece.<br><br>Through The Heritage, they invite you to trace the nation\'s identity in the most sophisticated manner.' :
+                    'Riski, Ilham, dan Lusia adalah inisiator, kurator utama, dan pengembang di balik berdirinya The Heritage. Berangkat dari kecintaan yang mendalam terhadap nilai-nilai estetika lokal dan desain kontemporer, mereka menyatukan ratusan lembar metadata filosofi kebudayaan menjadi satu mahakarya antarmuka digital yang elegan.<br><br>Melalui The Heritage, mereka mengundang Anda untuk menelusuri jati diri bangsa dengan cara yang paling berkelas.';
+            }
+            document.getElementById('info-modal').classList.remove('hidden');
+        }
+
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        const container = document.getElementById('katalog-container');
+        const emptyState = document.getElementById('empty-state');
+        const paginationControls = document.getElementById('pagination-controls');
+        
+        let currentFilteredData = [];
+        let currentPage = 1;
+        const itemsPerPage = 9;
+
+        function renderBatik(data) {
+            const l = isEnglish ? dict.en : dict.id;
+            container.innerHTML = data.map((batik, index) => `
+                <div onclick="openDetail(${batik.id})" class="group cursor-pointer" data-aos="fade-up" data-aos-delay="${(index % 3) * 150}">
+                    <div class="relative overflow-hidden aspect-[4/3] bg-[#F1F1ED] dark:bg-black mb-8 border border-transparent dark:border-gray-800 transition-colors">
+                        <img src="foto/${batik.image}" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-1000 ease-in-out">
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-700 flex items-center justify-center">
+                            <span class="opacity-0 group-hover:opacity-100 text-white font-serif italic tracking-widest text-sm transition-opacity duration-700">${l.lihatDetail}</span>
+                        </div>
+                    </div>
+                    <div class="text-center px-4">
+                        <span class="text-[9px] tracking-[0.3em] uppercase text-gold mb-2 block">${batik.asal}</span>
+                        <h4 class="font-serif text-xl italic text-gray-800 dark:text-gray-200 group-hover:text-gold transition-colors duration-500">${batik.nama}</h4>
+                        <div class="w-8 h-[1px] bg-gray-200 dark:bg-gray-800 mx-auto mt-5 group-hover:w-16 group-hover:bg-gold transition-all duration-700"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.renderCurrentPageGlobal = function() {
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const paginatedData = currentFilteredData.slice(start, end);
+            
+            renderBatik(paginatedData);
+            
+            const totalPages = Math.ceil(currentFilteredData.length / itemsPerPage);
+            const l = isEnglish ? dict.en : dict.id;
+            document.getElementById('pageIndicator').innerText = `${l.page} ${currentPage} ${l.of} ${totalPages}`;
+            
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages || totalPages === 0;
+            
+            if (totalPages <= 1) { paginationControls.classList.add('hidden'); } 
+            else { paginationControls.classList.remove('hidden'); }
+        }
+
+        window.changePage = function(direction) {
+            currentPage += direction;
+            container.style.opacity = '0';
+            setTimeout(() => {
+                window.renderCurrentPageGlobal();
+                container.style.opacity = '1';
+                setTimeout(() => AOS.refresh(), 100);
+                const y = document.getElementById('galeri-section').getBoundingClientRect().top + window.pageYOffset - 50;
+                window.scrollTo({top: y, behavior: 'smooth'});
+            }, 300);
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        const btnSearchClick = document.getElementById('btnSearchClick');
+        const kategoriFilter = document.getElementById('kategoriFilter');
+        const acaraFilter = document.getElementById('acaraFilter');
+        const warnaFilter = document.getElementById('warnaFilter');
+        const sortFilter = document.getElementById('sortFilter');
+
+        function applyFilters() {
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const kategori = kategoriFilter ? kategoriFilter.value : 'all';
+            const acara = acaraFilter ? acaraFilter.value : 'all';
+            const warna = warnaFilter ? warnaFilter.value : 'all';
+            const sortMethod = sortFilter ? sortFilter.value : 'default';
+
+            let filtered = koleksiBatik.filter(item => {
+                let matchText = true;
+                if (query !== "") {
+                    const regex = new RegExp('\\b' + query + '\\b', 'i');
+                    matchText = regex.test(item.nama) || regex.test(item.asal) || regex.test(item.motif_utama);
+                }
+                const matchKategori = (kategori === 'all') || (item.kategori === kategori);
+                const matchAcara = (acara === 'all') || item.acara.toLowerCase().includes(acara.toLowerCase());
+                
+                const matchWarna = (warna === 'all') || item.warna_dominan.some(w => w.toLowerCase().includes(warna.toLowerCase()));
+                
+                return matchText && matchKategori && matchAcara && matchWarna;
+            });
+
+            if(sortMethod === 'nama-asc') filtered.sort((a, b) => a.nama.localeCompare(b.nama));
+            else if (sortMethod === 'nama-desc') filtered.sort((a, b) => b.nama.localeCompare(a.nama));
+            else if (sortMethod === 'asal-asc') filtered.sort((a, b) => a.asal.localeCompare(b.asal));
+            else filtered.sort((a, b) => a.id - b.id);
+
+            currentFilteredData = filtered;
+            currentPage = 1;
+            container.style.opacity = '0';
+            paginationControls.classList.add('hidden');
+
+            setTimeout(() => {
+                if (filtered.length === 0) {
+                    container.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    document.getElementById('hasil-katalog').classList.add('hidden');
+                } else {
+                    container.classList.remove('hidden');
+                    emptyState.classList.add('hidden');
+                    window.renderCurrentPageGlobal();
+                    document.getElementById('jumlah-hasil').innerText = filtered.length;
+                    document.getElementById('hasil-katalog').classList.remove('hidden');
+                }
+                container.style.opacity = '1';
+                setTimeout(() => AOS.refresh(), 100);
+            }, 400);
+        }
+
+        if(searchInput) {
+            searchInput.addEventListener('input', applyFilters);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') applyFilters();
+            });
+        }
+        if(btnSearchClick) btnSearchClick.addEventListener('click', applyFilters);
+        if(kategoriFilter) kategoriFilter.addEventListener('change', applyFilters);
+        if(acaraFilter) acaraFilter.addEventListener('change', applyFilters);
+        if(warnaFilter) warnaFilter.addEventListener('change', applyFilters);
+        if(sortFilter) sortFilter.addEventListener('change', applyFilters);
+
+        window.openDetail = async function(id) {
+            const item = koleksiBatik.find(b => b.id === id);
+            
+            document.getElementById('modal-img').src = "foto/" + item.image;
+            
+            document.getElementById('modal-nama').innerText = item.nama;
+            document.getElementById('modal-kategori').innerText = `${item.asal} • INDONESIA`;
+
+            const filEl = document.getElementById('modal-filosofi');
+            const disc = document.getElementById('lang-disclaimer');
+            
+            if (isEnglish) {
+                filEl.innerText = "Translating philosophy to English...";
+                disc.classList.remove('hidden'); disc.classList.add('block');
+                try {
+                    const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=id&tl=en&dt=t&q=${encodeURIComponent(item.filosofi)}`);
+                    const data = await res.json();
+                    filEl.innerText = data[0].map(x => x[0]).join(''); // Tanda petik dihapus
+                } catch(e) {
+                    filEl.innerText = item.filosofi; // Tanda petik dihapus
+                }
+            } else {
+                filEl.innerText = item.filosofi; // Tanda petik dihapus
+                disc.classList.add('hidden'); disc.classList.remove('block');
+            }
+            
+            document.getElementById('modal-teknik').innerText = window.translateKeywords(item.teknik);
+            document.getElementById('modal-material').innerText = window.translateKeywords(item.material); 
+            document.getElementById('modal-acara').innerText = window.translateKeywords(item.acara);
+            document.getElementById('modal-warna').innerText = window.translateKeywords(item.warna_dominan.join(', '));
+            
+            document.getElementById('modal-cirikhas').innerText = item.ciri_khas;
+            document.getElementById('modal-motif').innerText = item.motif_utama;
+            document.getElementById('modal-katmot').innerText = item.kategori_motif;
+            
+            // Tanda petik dihapus di bagian nilai budaya
+            document.getElementById('modal-budaya').innerText = item.nilai_budaya; 
+
+            document.getElementById('cta-instagram').onclick = function() {
+                window.open(`https://www.instagram.com/pesona.indonesia/`, '_blank');
+            };
+
+            const relatedData = koleksiBatik.filter(b => b.kategori === item.kategori && b.id !== item.id).slice(0, 3);
+            const relatedContainer = document.getElementById('related-container');
+            if(relatedData.length > 0){
+                relatedContainer.innerHTML = relatedData.map(b => `
+                    <div onclick="openDetail(${b.id})" class="group cursor-pointer overflow-hidden aspect-[4/3] bg-[#FDFCF9] dark:bg-black relative border border-transparent dark:border-gray-800">
+                        <img src="foto/${b.image}" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2 text-center">
+                            <span class="text-white font-serif text-[10px] md:text-xs italic">${b.nama}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                const l = isEnglish ? dict.en : dict.id;
+                relatedContainer.innerHTML = `<p class="text-xs text-gray-400 italic col-span-3">${l.emptyDesc.split('<br>')[0]}</p>`;
+            }
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        setTimeout(() => {
+            currentFilteredData = koleksiBatik;
+            window.renderCurrentPageGlobal();
+        }, 100);
+    </script>
+</body>
+</html>
